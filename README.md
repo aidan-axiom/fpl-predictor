@@ -9,6 +9,7 @@ A machine learning system for predicting Fantasy Premier League player performan
 - **Multiple ML Models**: Ridge Regression, Random Forest, XGBoost, and LightGBM
 - **Squad Optimization**: Greedy algorithm to find optimal 15-player lineup within budget constraints
 - **CLI Interface**: Simple commands for scraping, training, and predicting
+- **Web App**: React frontend with FastAPI backend for browsing players, predictions, and squad optimization
 
 ## Installation
 
@@ -89,6 +90,41 @@ Finds the optimal 15-player squad within FPL constraints:
 - Squad: 2 GK, 5 DEF, 5 MID, 3 FWD
 - Maximum 3 players per team
 
+## Web App
+
+The web app provides a UI for browsing players, viewing predictions, optimizing squads, and comparing models.
+
+### Setup
+
+```bash
+cd frontend
+npm install
+```
+
+### Running
+
+Start both servers (from the project root):
+
+```bash
+# Terminal 1: Backend (port 8000)
+uvicorn api.main:app --reload
+
+# Terminal 2: Frontend (port 5173)
+cd frontend && npm run dev
+```
+
+Then open http://localhost:5173.
+
+The frontend proxies API requests to the backend, so both must be running.
+
+### Pages
+
+- **Dashboard** - Summary stats, top predictions, top performers
+- **Players** - Searchable/filterable player table with detail modals
+- **Predictions** - Ranked predictions by model and gameweek
+- **Squad Optimizer** - Optimal 15-player squad with pitch visualization
+- **Models** - Compare models and view feature importance
+
 ## Project Structure
 
 ```
@@ -106,6 +142,16 @@ fpl-predictor/
 │   │   └── engineering.py   # Feature creation
 │   └── models/
 │       └── train.py         # Model training
+├── api/                      # FastAPI backend
+│   ├── main.py              # App entry + CORS
+│   ├── routes/              # API endpoints
+│   └── services/            # Prediction & squad services
+├── frontend/                 # React + Vite + TypeScript
+│   └── src/
+│       ├── pages/           # Dashboard, Players, Predictions, Squad, Models
+│       ├── components/      # Reusable UI components
+│       ├── hooks/           # Data fetching hooks
+│       └── api/             # API client
 ├── models/                   # Saved model files
 ├── fpl.db                    # SQLite database
 ├── requirements.txt
@@ -131,6 +177,9 @@ fpl-predictor/
 - lightgbm (optional)
 - click
 - rich
+- fastapi
+- uvicorn
+- Node.js 18+ (for frontend)
 
 See `requirements.txt` for full dependencies.
 
