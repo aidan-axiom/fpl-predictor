@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Database
+fpl.db
+
+# Models
+models/*.pkl
+
+# IDE
+.vscode/
+.idea/
+*.sw?
+.DS_Store
+
+# Logs
+*.log
+
+# Node
+node_modules/
+frontend/dist/
