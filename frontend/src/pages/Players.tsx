@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { usePlayers } from '../hooks/usePlayers';
 import { useTeams } from '../hooks/useTeams';
+import { usePredictions, useModels } from '../hooks/usePredictions';
 import { PlayerTable } from '../components/PlayerTable';
 import { PlayerModal } from '../components/PlayerModal';
 import type { Player } from '../types';
@@ -11,13 +12,26 @@ export function Players() {
   const [teamId, setTeamId] = useState<number | undefined>();
   const [sortBy, setSortBy] = useState('total_points');
   const [selectedPlayerId, setSelectedPlayerId] = useState<number | null>(null);
+  const [selectedModel, setSelectedModel] = useState('lightgbm');
 
   const { teams } = useTeams();
+  const { models } = useModels();
+  const availableModels = models.filter((m) => m.available);
+  const { predictions } = usePredictions({ model: selectedModel, limit: 500 });
+
+  const predictedPointsMap = useMemo(() => {
+    const map = new Map<number, number>();
+    for (const p of predictions) {
+      map.set(p.player_id, p.predicted_points);
+    }
+    return map;
+  }, [predictions]);
+
   const { players, loading, error } = usePlayers({
     search: search || undefined,
     position,
     team_id: teamId,
-    sort_by: sortBy,
+    sort_by: sortBy === 'predicted_points' ? 'total_points' : sortBy,
     limit: 200,
   });
 
@@ -38,7 +52,17 @@ export function Players() {
     { value: 'expected_assists', label: 'xA' },
     { value: 'selected_by_percent', label: 'Selected %' },
     { value: 'ict_index', label: 'ICT Index' },
+    { value: 'predicted_points', label: 'Predicted Pts' },
   ];
+
+  const sortedPlayers = useMemo(() => {
+    if (sortBy !== 'predicted_points') return players;
+    return [...players].sort((a, b) => {
+      const apts = predictedPointsMap.get(a.id) ?? -1;
+      const bpts = predictedPointsMap.get(b.id) ?? -1;
+      return bpts - apts;
+    });
+  }, [players, sortBy, predictedPointsMap]);
 
   const handlePlayerClick = (player: Player) => {
     setSelectedPlayerId(player.id);
@@ -52,7 +76,7 @@ export function Players() {
       </div>
 
       <div className="bg-white rounded-lg shadow p-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
             <input
@@ -109,6 +133,21 @@ export function Players() {
               ))}
             </select>
           </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Model</label>
+            <select
+              value={selectedModel}
+              onChange={(e) => setSelectedModel(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+            >
+              {availableModels.map((m) => (
+                <option key={m.name} value={m.name}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
@@ -117,11 +156,15 @@ export function Players() {
       ) : error ? (
         <div className="bg-white rounded-lg shadow p-8 text-center text-red-500">{error}</div>
       ) : (
-        <PlayerTable players={players} onPlayerClick={handlePlayerClick} />
+        <PlayerTable players={sortedPlayers} onPlayerClick={handlePlayerClick} predictedPoints={predictedPointsMap} />
       )}
 
       {selectedPlayerId && (
-        <PlayerModal playerId={selectedPlayerId} onClose={() => setSelectedPlayerId(null)} />
+        <PlayerModal
+          playerId={selectedPlayerId}
+          onClose={() => setSelectedPlayerId(null)}
+          predictedPoints={predictedPointsMap.get(selectedPlayerId)}
+        />
       )}
     </div>
   );

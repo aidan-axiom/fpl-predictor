@@ -3,9 +3,10 @@ import type { Player } from '../types';
 interface PlayerTableProps {
   players: Player[];
   onPlayerClick?: (player: Player) => void;
+  predictedPoints?: Map<number, number>;
 }
 
-export function PlayerTable({ players, onPlayerClick }: PlayerTableProps) {
+export function PlayerTable({ players, onPlayerClick, predictedPoints }: PlayerTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full bg-white rounded-lg overflow-hidden shadow">
@@ -38,6 +39,11 @@ export function PlayerTable({ players, onPlayerClick }: PlayerTableProps) {
             <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
               xA
             </th>
+            {predictedPoints && (
+              <th className="px-4 py-3 text-right text-xs font-medium text-purple-600 uppercase tracking-wider">
+                Predicted
+              </th>
+            )}
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200">
@@ -89,6 +95,17 @@ export function PlayerTable({ players, onPlayerClick }: PlayerTableProps) {
               <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-900">
                 {player.expected_assists.toFixed(2)}
               </td>
+              {predictedPoints && (
+                <td className="px-4 py-3 whitespace-nowrap text-sm text-right">
+                  {predictedPoints.has(player.id) ? (
+                    <span className="font-semibold text-purple-600">
+                      {predictedPoints.get(player.id)!.toFixed(2)}
+                    </span>
+                  ) : (
+                    <span className="text-gray-400">—</span>
+                  )}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

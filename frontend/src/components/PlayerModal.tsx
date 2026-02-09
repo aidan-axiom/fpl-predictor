@@ -13,9 +13,10 @@ import {
 interface PlayerModalProps {
   playerId: number;
   onClose: () => void;
+  predictedPoints?: number;
 }
 
-export function PlayerModal({ playerId, onClose }: PlayerModalProps) {
+export function PlayerModal({ playerId, onClose, predictedPoints }: PlayerModalProps) {
   const { player, history, loading, error } = usePlayer(playerId);
   const { teams } = useTeams();
 
@@ -110,6 +111,9 @@ export function PlayerModal({ playerId, onClose }: PlayerModalProps) {
           <StatCard label="Bonus" value={player.bonus} />
           <StatCard label="Minutes" value={player.minutes} />
           <StatCard label="Selected" value={`${player.selected_by_percent}%`} />
+          {predictedPoints !== undefined && (
+            <StatCard label="Predicted Pts" value={predictedPoints.toFixed(2)} highlight />
+          )}
         </div>
 
         {chartData.length > 0 && (
@@ -193,11 +197,11 @@ export function PlayerModal({ playerId, onClose }: PlayerModalProps) {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string | number }) {
+function StatCard({ label, value, highlight }: { label: string; value: string | number; highlight?: boolean }) {
   return (
-    <div className="bg-gray-50 rounded-lg p-3">
-      <div className="text-sm text-gray-500">{label}</div>
-      <div className="text-lg font-semibold">{value}</div>
+    <div className={`rounded-lg p-3 ${highlight ? 'bg-purple-50' : 'bg-gray-50'}`}>
+      <div className={`text-sm ${highlight ? 'text-purple-600' : 'text-gray-500'}`}>{label}</div>
+      <div className={`text-lg font-semibold ${highlight ? 'text-purple-700' : ''}`}>{value}</div>
     </div>
   );
 }
